@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDP Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .header-icon {
+      font-size: 28px;
+    }
+
+    .header-text h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .header-text p {
+      font-size: 12px;
+      color: #7b8294;
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7b8294;
+      margin-bottom: 8px;
+    }
+
+    .year-range {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .year-range input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: #2a2d3a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .year-range input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #4f7cff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(79, 124, 255, 0.5);
+    }
+
+    .year-badge {
+      background: #1e2130;
+      border: 1px solid #2a2d3a;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c0c8e0;
+      white-space: nowrap;
+    }
+
+    .country-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .tag.active {
+      background: rgba(79, 124, 255, 0.18);
+      border-color: rgba(79, 124, 255, 0.5);
+      color: #7fa8ff;
+    }
+
+    .tag.inactive {
+      background: #1e2130;
+      border-color: #2a2d3a;
+      color: #7b8294;
+    }
+
+    .tag:hover {
+      opacity: 0.85;
+    }
+
+    /* Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card {
+      background: #161923;
+      border: 1px solid #232638;
+      border-radius: 12px;
+      padding: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .metric-card:hover {
+      border-color: #3a3f58;
+    }
+
+    .metric-country {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #7b8294;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metric-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .metric-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric-delta {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .metric-delta.positive {
+      color: #3ecf8e;
+    }
+
+    .metric-delta.negative {
+      color: #f76e6e;
+    }
+
+    /* Chart */
+    .chart-section {
+      background: #161923;
+      border: 1px solid #232638;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #c0c8e0;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #7b8294;
+      font-weight: 600;
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 2px;
+      border-radius: 1px;
+    }
+
+    .chart-area {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #3a3f58;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="header-icon">🌎</span>
+    <div class="header-text">
+      <h1>GDP Dashboard</h1>
+      <p>World Bank Open Data · 1960–2022</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <div class="control-label">Year Range</div>
+      <div class="year-range">
+        <input type="range" id="fromYear" min="1960" max="2022" value="1990" oninput="updateChart()" />
+        <span class="year-badge" id="fromYearLabel">1990</span>
+        <span style="color:#3a3f58; font-size:12px;">–</span>
+        <input type="range" id="toYear" min="1960" max="2022" value="2022" oninput="updateChart()" />
+        <span class="year-badge" id="toYearLabel">2022</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <div class="control-label">Countries</div>
+      <div class="country-tags" id="countryTags"></div>
+    </div>
+  </div>
+
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="chart-section">
+    <div class="chart-header">
+      <span class="chart-title">GDP over Time (USD Billions)</span>
+      <div class="chart-legend" id="chartLegend"></div>
+    </div>
+    <div class="chart-area">
+      <canvas id="gdpChart"></canvas>
+    </div>
+  </div>
+
+  <div class="footer">Source: World Bank Open Data</div>
+
+  <script>
+    // GDP data (USD Billions, selected countries & years, World Bank)
+    const GDP_DATA = {
+      USA: { name: 'USA', color: '#4f7cff',
+        values: {1990:5980,1995:7664,2000:10285,2005:13094,2010:14964,2015:18237,2020:20936,2022:25463} },
+      CHN: { name: 'CHN', color: '#f7a23e',
+        values: {1990:360,1995:734,2000:1211,2005:2286,2010:6101,2015:11016,2020:14688,2022:17886} },
+      JPN: { name: 'JPN', color: '#3ecf8e',
+        values: {1990:3132,1995:5449,2000:4888,2005:4755,2010:5700,2015:4395,2020:5040,2022:4231} },
+      DEU: { name: 'DEU', color: '#a78bfa',
+        values: {1990:1765,1995:2592,2000:1949,2005:2861,2010:3417,2015:3374,2020:3846,2022:4073} },
+      GBR: { name: 'GBR', color: '#f76e6e',
+        values: {1990:1092,1995:1345,2000:1665,2005:2542,2010:2435,2015:2896,2020:2698,2022:3071} },
+      BRA: { name: 'BRA', color: '#4dd9e0',
+        values: {1990:461,1995:786,2000:655,2005:882,2010:2208,2015:1799,2020:1445,2022:1920} },
+    };
+
+    const YEARS = [1990,1995,2000,2005,2010,2015,2020,2022];
+    let activeCountries = ['USA','CHN','JPN','DEU'];
+
+    // Render country tag buttons
+    function renderTags() {
+      const container = document.getElementById('countryTags');
+      container.innerHTML = '';
+      Object.keys(GDP_DATA).forEach(code => {
+        const d = GDP_DATA[code];
+        const btn = document.createElement('button');
+        btn.className = 'tag ' + (activeCountries.includes(code) ? 'active' : 'inactive');
+        btn.textContent = code;
+        btn.style.setProperty('--c', d.color);
+        if (activeCountries.includes(code)) {
+          btn.style.borderColor = d.color + '80';
+          btn.style.color = d.color;
+          btn.style.background = d.color + '22';
+        }
+        btn.onclick = () => {
+          if (activeCountries.includes(code)) {
+            if (activeCountries.length > 1) activeCountries = activeCountries.filter(c => c !== code);
+          } else {
+            activeCountries.push(code);
+          }
+          renderTags();
+          updateChart();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // Render metric cards
+    function renderMetrics(fromYear, toYear) {
+      const grid = document.getElementById('metricsGrid');
+      grid.innerHTML = '';
+      activeCountries.forEach(code => {
+        const d = GDP_DATA[code];
+        // Find closest available year
+        const nearestFrom = YEARS.reduce((a,b) => Math.abs(b-fromYear)<Math.abs(a-fromYear)?b:a);
+        const nearestTo   = YEARS.reduce((a,b) => Math.abs(b-toYear)<Math.abs(a-toYear)?b:a);
+        const startVal = d.values[nearestFrom];
+        const endVal   = d.values[nearestTo];
+        const growth = startVal ? (endVal / startVal).toFixed(2) + 'x' : 'n/a';
+        const isPos = endVal >= startVal;
+
+        const card = document.createElement('div');
+        card.className = 'metric-card';
+        card.innerHTML = `
+          <div class="metric-country">
+            <span class="metric-dot" style="background:${d.color}"></span>
+            ${code} GDP
+          </div>
+          <div class="metric-value">${(endVal/1000).toFixed(1)}T</div>
+          <div class="metric-delta ${isPos?'positive':'negative'}">
+            ${isPos?'▲':'▼'} ${growth} since ${nearestFrom}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Canvas chart
+    function renderChart(fromYear, toYear) {
+      const canvas = document.getElementById('gdpChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const PAD = { top: 10, right: 20, bottom: 30, left: 52 };
+      const chartW = W - PAD.left - PAD.right;
+      const chartH = H - PAD.top - PAD.bottom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const filteredYears = YEARS.filter(y => y >= fromYear && y <= toYear);
+      if (filteredYears.length < 2) return;
+
+      // Compute max
+      let maxVal = 0;
+      activeCountries.forEach(code => {
+        filteredYears.forEach(y => {
+          maxVal = Math.max(maxVal, GDP_DATA[code].values[y] || 0);
+        });
+      });
+      maxVal = Math.ceil(maxVal / 5000) * 5000 || 1;
+
+      const xScale = i => PAD.left + (i / (filteredYears.length - 1)) * chartW;
+      const yScale = v => PAD.top + chartH - (v / maxVal) * chartH;
+
+      // Grid lines
+      ctx.strokeStyle = '#1e2130';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = PAD.top + (g / 4) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, y);
+        ctx.lineTo(PAD.left + chartW, y);
+        ctx.stroke();
+
+        // Y label
+        const val = maxVal * (1 - g / 4);
+        ctx.fillStyle = '#3a3f58';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(val >= 1000 ? (val/1000).toFixed(0)+'T' : val+'B', PAD.left - 6, y + 3);
+      }
+
+      // X labels
+      ctx.fillStyle = '#3a3f58';
+      ctx.font = '10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      filteredYears.forEach((y, i) => {
+        ctx.fillText(y, xScale(i), H - 8);
+      });
+
+      // Lines
+      activeCountries.forEach(code => {
+        const d = GDP_DATA[code];
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = d.color;
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        filteredYears.forEach((y, i) => {
+          const val = d.values[y] || 0;
+          i === 0 ? ctx.moveTo(xScale(i), yScale(val)) : ctx.lineTo(xScale(i), yScale(val));
+        });
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Dots
+        filteredYears.forEach((y, i) => {
+          const val = d.values[y] || 0;
+          ctx.beginPath();
+          ctx.arc(xScale(i), yScale(val), 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = d.color;
+          ctx.fill();
+          ctx.strokeStyle = '#161923';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      });
+    }
+
+    // Legend
+    function renderLegend() {
+      const legend = document.getElementById('chartLegend');
+      legend.innerHTML = '';
+      activeCountries.forEach(code => {
+        const d = GDP_DATA[code];
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `<div class="legend-line" style="background:${d.color}"></div>${code}`;
+        legend.appendChild(item);
+      });
+    }
+
+    function updateChart() {
+      const fromYear = parseInt(document.getElementById('fromYear').value);
+      const toYear   = parseInt(document.getElementById('toYear').value);
+      const actualFrom = Math.min(fromYear, toYear);
+      const actualTo   = Math.max(fromYear, toYear);
+      document.getElementById('fromYearLabel').textContent = actualFrom;
+      document.getElementById('toYearLabel').textContent   = actualTo;
+      renderMetrics(actualFrom, actualTo);
+      renderLegend();
+      renderChart(actualFrom, actualTo);
+    }
+
+    // Init
+    renderTags();
+    updateChart();
+
+    // Redraw on resize
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(updateChart, 80);
+    });
+  </script>
+</body>
+</html>
